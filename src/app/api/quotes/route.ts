@@ -38,6 +38,7 @@ export async function GET(request: NextRequest) {
     regularMarketChangePercent?: number;
     fiftyTwoWeekHigh?: number;
     fiftyTwoWeekLow?: number;
+    trailingPE?: number;
   };
 
   const data: Record<
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
       high52w: number;
       low52w: number;
       ytdBase: number;
+      pe: number | null;
     }
   > = {};
 
@@ -71,6 +73,7 @@ export async function GET(request: NextRequest) {
       high52w: q.fiftyTwoWeekHigh ?? 0,
       low52w: q.fiftyTwoWeekLow ?? 0,
       ytdBase,
+      pe: q.trailingPE ?? null,
     };
   });
 

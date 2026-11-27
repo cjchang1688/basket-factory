@@ -16,6 +16,7 @@ type QuoteData = {
   high52w: number;
   low52w: number;
   ytdBase: number;
+  pe: number | null;
 };
 type Quotes = Record<string, QuoteData>;
 
@@ -188,7 +189,7 @@ function HoldingRow({
           {holding.role}
         </span>
       </td>
-      <td className="py-3 pr-4 text-zinc-500 hidden md:table-cell text-xs max-w-[240px] truncate">
+      <td className="py-3 pr-4 text-zinc-500 hidden md:table-cell text-xs max-w-[240px] whitespace-normal leading-relaxed">
         {holding.thesis}
       </td>
       <td className="py-3 pr-4 text-right font-mono text-sm">
@@ -203,8 +204,15 @@ function HoldingRow({
       <td className={`py-3 pr-4 text-right font-mono text-xs ${offHigh != null ? "text-red-400" : ""}`}>
         {offHigh != null ? fmtPct(offHigh) : <Skeleton />}
       </td>
-      <td className={`py-3 text-right font-mono text-xs ${upFromLow != null ? "text-emerald-400" : ""}`}>
+      <td className={`py-3 pr-4 text-right font-mono text-xs ${upFromLow != null ? "text-emerald-400" : ""}`}>
         {upFromLow != null ? fmtPct(upFromLow) : <Skeleton />}
+      </td>
+      <td className="py-3 text-right font-mono text-xs text-zinc-300">
+        {effectiveQuote
+          ? effectiveQuote.pe != null
+            ? fmt(effectiveQuote.pe, 1)
+            : <span className="text-zinc-600">—</span>
+          : <Skeleton />}
       </td>
     </tr>
   );
@@ -434,6 +442,9 @@ export default function Home() {
                   </th>
                   <th className="px-4 py-3 text-xs font-medium text-right whitespace-nowrap">
                     % up from 52W Low
+                  </th>
+                  <th className="px-4 py-3 text-xs font-medium text-right">
+                    P/E
                   </th>
                 </tr>
               </thead>
