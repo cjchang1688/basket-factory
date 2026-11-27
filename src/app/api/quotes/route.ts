@@ -3,9 +3,10 @@ import { NextRequest } from "next/server";
 
 const yf = new YahooFinance();
 
-// YTD base = last trading close on or before Dec 31 2024
-const YTD_P1 = new Date("2024-12-26");
-const YTD_P2 = new Date("2025-01-02"); // exclusive upper bound for filtering
+// YTD base = last trading close on or before Dec 31 of the previous year
+const prevYear = new Date().getFullYear() - 1;
+const YTD_P1 = new Date(prevYear, 11, 26); // Dec 26 prev year
+const YTD_P2 = new Date(prevYear + 1, 0, 2); // Jan 2 current year (exclusive)
 
 export async function GET(request: NextRequest) {
   const raw = request.nextUrl.searchParams.get("symbols") ?? "";
