@@ -190,6 +190,7 @@ export function CspChart({
   const [data, setData] = useState<HistoryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isMock, setIsMock] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     if (!symbol) return;
@@ -255,14 +256,12 @@ export function CspChart({
       ? ((strikePrice / currentPrice - 1) * 100).toFixed(1)
       : "—";
 
-  return (
-    <div>
-      <div className="h-[200px] md:h-[280px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart
-            data={data.prices}
-            margin={{ top: 8, right: 80, left: 0, bottom: 0 }}
-          >
+  const chartInner = () => (
+    <ResponsiveContainer width="100%" height="100%">
+      <ComposedChart
+        data={data.prices}
+        margin={{ top: 8, right: 80, left: 0, bottom: 0 }}
+      >
             <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
             <XAxis
               dataKey="date"
@@ -377,15 +376,57 @@ export function CspChart({
                 />,
               ];
             })}
-          </ComposedChart>
-        </ResponsiveContainer>
+      </ComposedChart>
+    </ResponsiveContainer>
+  );
+
+  return (
+    <>
+      <div>
+        <div className="relative">
+          <div className="h-[200px] md:h-[280px]">
+            {chartInner()}
+          </div>
+          <button
+            onClick={() => setExpanded(true)}
+            title="Expand chart"
+            className="absolute top-1 right-1 bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700 rounded px-2 py-0.5 text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
+          >
+            ⤢ Expand
+          </button>
+        </div>
+        {isMock && (
+          <p className="text-[10px] text-zinc-600 mt-1 text-center">
+            ⚠ Simulated price history — live fetch failed
+          </p>
+        )}
       </div>
 
-      {isMock && (
-        <p className="text-[10px] text-zinc-600 mt-1 text-center">
-          ⚠ Simulated price history — live fetch failed
-        </p>
+      {expanded && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex flex-col p-4 md:p-8"
+          onClick={() => setExpanded(false)}
+        >
+          <div
+            className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-800 shrink-0">
+              <span className="text-sm font-semibold text-zinc-200 font-mono">{symbol} — 1Y Price History</span>
+              <button
+                onClick={() => setExpanded(false)}
+                className="text-zinc-400 hover:text-zinc-100 text-xl leading-none"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 p-4">
+              {chartInner()}
+            </div>
+          </div>
+        </div>
       )}
-    </div>
+    </>
   );
 }
